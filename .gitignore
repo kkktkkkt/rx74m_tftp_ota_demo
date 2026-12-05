@@ -20,3 +20,6 @@ test/pc/build/
 *.pem
 keys/
 *.signed.bin
+# design docs and tests stay local (not in git)
+docs/
+test/

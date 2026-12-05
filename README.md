@@ -2,7 +2,7 @@
 
 EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による OTA 更新を足すデモです。更新の入口は TFTP とブラウザ（HTTP POST）の 2 つにする予定です。
 
-**現在は Phase 2（ブートローダと Swap）まで済んでいます。** MCUboot が署名を確かめてアプリを起動し、デバッガで副面に置いた新しい FW への入れ替え（Swap）、確定しなかったときの戻し、確定を実機で確かめました。TFTP / HTTP からの更新は Phase 3 以降です。計画は [docs/phase0_plan.md](docs/phase0_plan.md)、試験の記録は [docs/test_report.md](docs/test_report.md) にあります。
+**現在は Phase 2（ブートローダと Swap）まで済んでいます。** MCUboot が署名を確かめてアプリを起動し、デバッガで副面に置いた新しい FW への入れ替え（Swap）、確定しなかったときの戻し、確定を実機で確かめました。TFTP / HTTP からの更新は Phase 3 以降です。計画（`docs/phase0_plan.md`）、試験の記録（`docs/test_report.md`）、試験スクリプト（`test/`）は手元だけに置き、Git には入れていません。本文中の `docs/` と `test/` への参照はその手元のファイルを指します。
 
 | Phase | 内容 | 状態 |
 |---|---|---|
@@ -20,8 +20,8 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | `boot/` | ブートローダ `rx74m_tftp_ota_boot`（MCUboot、Swap、ECDSA P-256）。`boot/src/hal_entry.c` と `boot/src/boot_keys.c`（公開鍵）だけが手書き |
 | `solution/` | FSP の Solution `rx74m_tftp_ota_solution`。メモリ配置（下の表）、クロック、ピンを boot と app に渡す |
 | `script/ota_sign.py` | アプリの ELF を MCUboot のイメージに署名する |
-| `test/` | PC 側の試験（`tftp_test.py`、`pc/`、`uart_cap.ps1`、`ota_mram_dump.py` = MRAM の読み出しから各面のヘッダとトレーラを表示） |
-| `docs/` | `phase0_plan.md`（計画）、`tftp/`（複製元の TFTP サーバの設計・試験の記録） |
+| `test/` | Git 管理外。PC 側の試験（`tftp_test.py`、`pc/`、`uart_cap.ps1`、`ota_mram_dump.py` = MRAM の読み出しから各面のヘッダとトレーラを表示） |
+| `docs/` | Git 管理外。`phase0_plan.md`（計画）、`test_report.md`（試験の記録）、`tftp/`（複製元の TFTP サーバの設計・試験の記録） |
 
 ## 必要なもの
 - EK-RX74M（Ethernet と USB を PC につなぐ）
