@@ -10,7 +10,9 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | 2 | ブートローダ（`boot/`）、Swap、消去単位の補正（下の節） | 済み |
 | 3（前半） | 副面への書き込み（`ota_begin` / `ota_write` / `ota_finish`）、TFTP からの更新、ソフトウェアリセット | 済み |
 | 3（後半） | IWDT（固まった新 FW を戻す） | 済み |
-| 4 以降 | HTTP からの更新など | 未着手 |
+| 4 | ブラウザ（HTTP POST）からの更新 | コード（`app_http.c`）だけ用意。FSP の GUI で lwIP の TCP と HTTP Server を足すまで中身はビルドされない。未確認 |
+| 5 | 異常系の試験 | 済み（電源断はリセットで代用）。LittleFS の lookahead を広げた（下の「注意」） |
+| 6 以降 | HTTPS を入れたときのサイズの見積もりなど | 未着手 |
 
 ## ディレクトリ
 | パス | 内容 |
@@ -90,7 +92,7 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 
 1. アプリが `firmware.bin` への put を受けると、副面のトレーラを消してから、受け取ったデータを 32B ずつ副面に書く。
 2. 最後のブロックで、ヘッダ（magic）と TLV までそろっているかを確かめ、`boot_set_pending(0)` でテスト起動を予約する。そのあと最後の ACK を返し、`APP_OTA_RESET_DELAY_MS`（500ms）後にソフトウェアリセット（SWRR）する。
-3. MCUboot が副面のトレーラに「テスト起動の要求」（magic）を見つけると、副面のイメージの署名を確かめてから、scratch を使って主面と入れ替える（Swap）。副面のトレーラに「テスト起動の要求」（magic）を見つけると、副面のイメージの署名を確かめてから、scratch を使って主面と入れ替える（Swap）。
+3. MCUboot が副面のトレーラに「テスト起動の要求」（magic）を見つけると、副面のイメージの署名を確かめてから、scratch を使って主面と入れ替える（Swap）。
 4. 新しい FW はテスト起動の状態で動く。UART に `fw version` と `ota: primary ... -> test boot, confirm pending` を出す。
 5. ネットワークと TFTP サーバが動いた状態が `APP_OTA_CONFIRM_DELAY_MS`（10 秒）続いたら、`boot_set_confirmed()` で確定する（`ota: confirm OK`）。
 6. 確定する前にリセットされると、MCUboot が元の FW に戻す（revert）。戻したあとの副面はトレーラが消えているので、再び入れ替わることはない。
@@ -176,6 +178,7 @@ tftp reject get 'nofile.bin' (lfs err=-2)
 
 ### 注意
 - **Address MSB Mask**: FSP の MX25L プリセットは、XSPI の Address MSB Mask を 0x80 に固定している。3 バイトアドレスではこの値のせいで 8MiB より後ろが先頭に重なり、FS が壊れる。`app/src/app_fs.c` の `fs_xspi_unmask()` が、起動時に XSPI の設定を複製してマスクを 0x00 にする。生成物は変更していない。
+- **LittleFS の lookahead**: FSP が生成する設定は `lookahead_size`=16B（128 ブロック分）で、FS（4096 ブロック）が満杯に近いと空きを探すたびに全体を何度も読み、メインループが最長 13.5 秒止まった（試験 T12 がタイムアウト）。`app/src/app_fs.c` で 512B（全ブロック分）に広げ、止まらなくなった（実機で確認）。FS の中身の形式は変わらない。RAM は 512B 増える。
 - `app/src/third_party/lwip/tftp.c` は lwIP STABLE-2_2_0_RELEASE の tftp.c に 2 か所の修正（`LOCAL PATCH`）を入れたもの。
 
 ## FSP の MCUboot Port（rm_mcuboot_port）の消去単位への対応
