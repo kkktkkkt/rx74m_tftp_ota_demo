@@ -1,0 +1,25 @@
+# build outputs
+Debug/
+Release/
+*.o
+*.elf
+*.mot
+*.map
+# IDE local state
+.settings/
+.clangd
+*.launch
+# PC test artifacts
+test/**/__pycache__/
+test/**/out/
+.claude/
+test/pc/build/
+.metadata/
+# local tools and secrets (signing keys, signed images)
+.yomiyasu/
+*.pem
+keys/
+*.signed.bin
+# design docs and tests stay local (not in git)
+docs/
+test/

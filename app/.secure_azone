@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<azone>
+    <rzone name="R5K574MCBxAE.rzone"/>
+    <partition>
+        <memory parent="RAM" name="RAM_RXv3e" size="0x180000" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="FLASH" name="FLASH_RXv3e_B" size="0x10000" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="FLASH" name="__BL_0_P_H" size="0x200" offset="0x10000" security="" Pname="RXv3e" info="@user"/>
+        <memory parent="FLASH" name="FLASH_RXv3e" size="0x6FE00" offset="0x10200" security="" Pname="RXv3e"/>
+        <memory parent="FLASH" name="__BL_0_S_H" size="0x200" offset="0x80000" security="" Pname="RXv3e" info="@user"/>
+        <memory parent="FLASH" name="__BL_0_S_I" size="0x6FE00" offset="0x80200" security="" Pname="RXv3e" info="@user"/>
+        <memory parent="FLASH" name="__BL_S" size="0x8000" offset="0xF0000" security="" Pname="RXv3e" info="@user"/>
+        <memory parent="DATA_FLASH" name="DATA_FLASH_RXv3e" size="0xC000" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="LRAM" name="LRAM_RXv3e" size="0x40000" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="RESET_VECTOR" name="RESET_VECTOR_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_DUALSEL" name="OPTION_SETTING_DUALSEL_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_SAS" name="OPTION_SETTING_SAS_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BANKSEL_S" name="OPTION_SETTING_BANKSEL_S_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BLSEL_S" name="OPTION_SETTING_BLSEL_S_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BANKSEL_SEL" name="OPTION_SETTING_BANKSEL_SEL_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BLSEL_SEL" name="OPTION_SETTING_BLSEL_SEL_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BPSD0_S" name="OPTION_SETTING_BPSD0_S_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BLKSWP_S" name="OPTION_SETTING_BLKSWP_S_RXv3e" size="0x10" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BPS_S" name="OPTION_SETTING_BPS_S_RXv3e" size="0x40" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BPS_S_DUAL" name="OPTION_SETTING_BPS_S_DUAL_RXv3e" size="0x20" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_FSBLCTRL0" name="OPTION_SETTING_OTP_FSBLCTRL0_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_FSBLCTRL1" name="OPTION_SETTING_OTP_FSBLCTRL1_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_FSBLCTRL2" name="OPTION_SETTING_OTP_FSBLCTRL2_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SAMR" name="OPTION_SETTING_OTP_SAMR_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC00" name="OPTION_SETTING_OTP_SACC00_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC10" name="OPTION_SETTING_OTP_SACC10_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC01" name="OPTION_SETTING_OTP_SACC01_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC11" name="OPTION_SETTING_OTP_SACC11_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC02" name="OPTION_SETTING_OTP_SACC02_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC12" name="OPTION_SETTING_OTP_SACC12_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC03" name="OPTION_SETTING_OTP_SACC03_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC13" name="OPTION_SETTING_OTP_SACC13_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SOTPMS_S" name="OPTION_SETTING_OTP_SOTPMS_S_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OFS0" name="OPTION_SETTING_OFS0_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OFS2" name="OPTION_SETTING_OFS2_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_MDE" name="OPTION_SETTING_MDE_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OFS1_S" name="OPTION_SETTING_OFS1_S_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OFS1_SEL" name="OPTION_SETTING_OFS1_SEL_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_PBPS_S" name="OPTION_SETTING_OTP_PBPS_S_RXv3e" size="0x10" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_PBPS_S_DUAL" name="OPTION_SETTING_OTP_PBPS_S_DUAL_RXv3e" size="0x8" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_PBPSD0_S" name="OPTION_SETTING_OTP_PBPSD0_S_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_ZHUK" name="OPTION_SETTING_OTP_ZHUK_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_UMRECR" name="OPTION_SETTING_OTP_UMRECR_RXv3e" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="RAM" name="RAM_RXv3e_B" size="0x8000" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="DATA_FLASH" name="DATA_FLASH_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="SDRAM" name="SDRAM_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="XSPI0_CS0" name="XSPI0_CS0_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="XSPI0_CS1" name="XSPI0_CS1_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="XSPI1_CS0" name="XSPI1_CS0_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="XSPI1_CS1" name="XSPI1_CS1_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="LRAM" name="LRAM_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BANKSEL_NS" name="OPTION_SETTING_BANKSEL_NS_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BLSEL_NS" name="OPTION_SETTING_BLSEL_NS_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BPSD0_NS" name="OPTION_SETTING_BPSD0_NS_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BLKSWP_NS" name="OPTION_SETTING_BLKSWP_NS_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BPS_NS" name="OPTION_SETTING_BPS_NS_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BPS_NS_DUAL" name="OPTION_SETTING_BPS_NS_DUAL_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SOTPMS_NS" name="OPTION_SETTING_OTP_SOTPMS_NS_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_PBPS_NS" name="OPTION_SETTING_OTP_PBPS_NS_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_PBPS_NS_DUAL" name="OPTION_SETTING_OTP_PBPS_NS_DUAL_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_PBPSD0_NS" name="OPTION_SETTING_OTP_PBPSD0_NS_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_DUALSEL" name="OPTION_SETTING_DUALSEL_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_SAS" name="OPTION_SETTING_SAS_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BANKSEL_S" name="OPTION_SETTING_BANKSEL_S_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BLSEL_S" name="OPTION_SETTING_BLSEL_S_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BANKSEL_SEL" name="OPTION_SETTING_BANKSEL_SEL_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BLSEL_SEL" name="OPTION_SETTING_BLSEL_SEL_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BPSD0_S" name="OPTION_SETTING_BPSD0_S_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BLKSWP_S" name="OPTION_SETTING_BLKSWP_S_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BPS_S" name="OPTION_SETTING_BPS_S_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_BPS_S_DUAL" name="OPTION_SETTING_BPS_S_DUAL_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_FSBLCTRL0" name="OPTION_SETTING_OTP_FSBLCTRL0_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_FSBLCTRL1" name="OPTION_SETTING_OTP_FSBLCTRL1_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_FSBLCTRL2" name="OPTION_SETTING_OTP_FSBLCTRL2_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SAMR" name="OPTION_SETTING_OTP_SAMR_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC00" name="OPTION_SETTING_OTP_SACC00_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC10" name="OPTION_SETTING_OTP_SACC10_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC01" name="OPTION_SETTING_OTP_SACC01_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC11" name="OPTION_SETTING_OTP_SACC11_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC02" name="OPTION_SETTING_OTP_SACC02_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC12" name="OPTION_SETTING_OTP_SACC12_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC03" name="OPTION_SETTING_OTP_SACC03_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SACC13" name="OPTION_SETTING_OTP_SACC13_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_SOTPMS_S" name="OPTION_SETTING_OTP_SOTPMS_S_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OFS0" name="OPTION_SETTING_OFS0_RXv3e_B" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OFS2" name="OPTION_SETTING_OFS2_RXv3e_B" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_MDE" name="OPTION_SETTING_MDE_RXv3e_B" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OFS1_S" name="OPTION_SETTING_OFS1_S_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OFS1_SEL" name="OPTION_SETTING_OFS1_SEL_RXv3e_B" size="0x4" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_PBPS_S" name="OPTION_SETTING_OTP_PBPS_S_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_PBPS_S_DUAL" name="OPTION_SETTING_OTP_PBPS_S_DUAL_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_PBPSD0_S" name="OPTION_SETTING_OTP_PBPSD0_S_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_ZHUK" name="OPTION_SETTING_OTP_ZHUK_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+        <memory parent="OPTION_SETTING_OTP_UMRECR" name="OPTION_SETTING_OTP_UMRECR_RXv3e_B" size="0x0" offset="0x0" security="" Pname="RXv3e"/>
+    </partition>
+</azone>
