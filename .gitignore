@@ -1,0 +1,19 @@
+# build outputs
+Debug/
+Release/
+*.o
+*.elf
+*.mot
+*.map
+# IDE local state
+.settings/
+.clangd
+*.launch
+# PC test artifacts
+test/**/__pycache__/
+test/**/out/
+# docs and test reports are committed only on request
+docs/
+.claude/
+test/pc/build/
+.metadata/
