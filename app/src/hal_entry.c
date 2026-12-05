@@ -3,6 +3,7 @@
 #include "hal_data.h"
 #include "lwip/sys.h"
 #include "app_config.h"
+#include "app_http.h"
 #include "app_led.h"
 #include "app_log.h"
 #include "app_net.h"
@@ -53,7 +54,7 @@ void hal_entry (void)
         led_set(LED_RED, true);
     }
 
-    /* healthy: 新 FW を確定してよい状態（ネットワークと TFTP が動いている） */
+    /* healthy: 新 FW を確定してよい状態（ネットワークと更新の入口（TFTP、HTTP）が動いている） */
     bool healthy = false;
     if (!net_init())
     {
@@ -61,6 +62,10 @@ void hal_entry (void)
         led_set(LED_RED, true);
     }
     else if (!tftp_server_start())
+    {
+        led_set(LED_RED, true);
+    }
+    else if (!http_server_start())
     {
         led_set(LED_RED, true);
     }

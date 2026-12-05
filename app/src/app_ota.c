@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include "hal_data.h"
 #include "bootutil/bootutil.h"
@@ -28,6 +29,9 @@ static uint32_t s_fill;                      /* s_unit に溜めたバイト数 
 static uint32_t s_unit[OTA_UNIT / sizeof(uint32_t)];   /* R_MRAM_Write に渡すので 4 バイト境界に置く */
 static bool     s_reset_armed;
 static uint32_t s_reset_ms;
+
+/* 更新ページに出す版と状態。起動時に決まる */
+static char s_version[48] = "unknown";
 
 /* RX FSP 1.0.0 の flash_map.c は len/32KB を R_MRAM_Erase に渡すが、R_MRAM_Erase は 32B 単位で数える（RA FSP v6.3.0 で修正済み）。
  * リンカの --wrap=flash_area_erase でこの関数に差し替える。boot/src/hal_entry.c にも同じものがある。RX FSP が直ったら外す */
@@ -95,6 +99,13 @@ void ota_boot_report (void)
         log_printf("ota: primary magic=%u copy_done=%u image_ok=%u -> %s\n",
                    (unsigned) st.magic, (unsigned) st.copy_done, (unsigned) st.image_ok,
                    s_need_confirm ? "test boot, confirm pending" : "confirmed");
+
+        if (IMAGE_MAGIC == hdr.ih_magic)
+        {
+            (void) snprintf(s_version, sizeof(s_version), "%u.%u.%u+%lu",
+                            (unsigned) hdr.ih_ver.iv_major, (unsigned) hdr.ih_ver.iv_minor,
+                            (unsigned) hdr.ih_ver.iv_revision, (unsigned long) hdr.ih_ver.iv_build_num);
+        }
     }
     else
     {
@@ -122,6 +133,16 @@ void ota_confirm_poll (bool healthy, uint32_t now_ms)
     s_need_confirm = false;
     int rc = boot_set_confirmed();
     log_printf("ota: confirm %s (rc=%d)\n", (0 == rc) ? "OK" : "FAILED", rc);
+}
+
+const char * ota_version (void)
+{
+    return s_version;
+}
+
+bool ota_confirmed (void)
+{
+    return !s_need_confirm;
 }
 
 const char * ota_begin (void)
