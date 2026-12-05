@@ -21,7 +21,7 @@ void hal_entry (void)
         }
     }
 
-    log_printf("\nrx74m_fsp_tftp build " __DATE__ " " __TIME__ " FSP %s\n", FSP_VERSION_STRING);
+    log_printf("\nrx74m_tftp_ota_demo build " __DATE__ " " __TIME__ " FSP %s\n", FSP_VERSION_STRING);
     log_printf("boot ok\n");
 
     /* TFTP の転送時間の計測に sys_now() を使うため、ティックだけ先に動かす */

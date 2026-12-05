@@ -12,8 +12,11 @@ Release/
 # PC test artifacts
 test/**/__pycache__/
 test/**/out/
-# docs and test reports are committed only on request
-docs/
 .claude/
 test/pc/build/
 .metadata/
+# local tools and secrets (signing keys, signed images)
+.yomiyasu/
+*.pem
+keys/
+*.signed.bin
