@@ -2,19 +2,21 @@
 
 EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による OTA 更新を足すデモです。更新の入口は TFTP とブラウザ（HTTP POST）の 2 つにする予定です。
 
-**現在は Phase 2（ブートローダと Swap）まで済んでいます。** MCUboot が署名を確かめてアプリを起動し、デバッガで副面に置いた新しい FW への入れ替え（Swap）、確定しなかったときの戻し、確定を実機で確かめました。TFTP / HTTP からの更新は Phase 3 以降です。計画（`docs/phase0_plan.md`）、試験の記録（`docs/test_report.md`）、試験スクリプト（`test/`）は手元だけに置き、Git には入れていません。本文中の `docs/` と `test/` への参照はその手元のファイルを指します。
+**現在は Phase 3（TFTP からの更新と IWDT）まで済んでいます。** TFTP で `firmware.bin` に put すると、アプリが副面に書いてテスト起動を予約し、ソフトウェアリセットします。MCUboot が署名を確かめて入れ替え（Swap）、新しい FW が 10 秒動いたら確定します。確定する前にリセットされたとき、または新しい FW が固まって IWDT（独立ウォッチドッグタイマ）が切れたときは、元の FW に戻ります。ここまでを実機で確かめました。HTTP からの更新は Phase 4 です。計画（`docs/phase0_plan.md`）、試験の記録（`docs/test_report.md`）、試験スクリプト（`test/`）は手元だけに置き、Git には入れていません。本文中の `docs/` と `test/` への参照はその手元のファイルを指します。
 
 | Phase | 内容 | 状態 |
 |---|---|---|
 | 1 | TFTP サーバの複製、`app/` への移動、改名、ベースラインの確認 | 済み |
 | 2 | ブートローダ（`boot/`）、Swap、消去単位の補正（下の節） | 済み |
-| 3 以降 | TFTP / HTTP での更新、確認と戻し | 未着手 |
+| 3（前半） | 副面への書き込み（`ota_begin` / `ota_write` / `ota_finish`）、TFTP からの更新、ソフトウェアリセット | 済み |
+| 3（後半） | IWDT（固まった新 FW を戻す） | 済み |
+| 4 以降 | HTTP からの更新など | 未着手 |
 
 ## ディレクトリ
 | パス | 内容 |
 |---|---|
 | `app/` | アプリ。e2 studio プロジェクト `rx74m_tftp_ota_demo` |
-| `app/src/` | アプリのソース（起動、ネットワーク、FS、TFTP、LED、ログ、`app_ota.c` = 版の表示と確定） |
+| `app/src/` | アプリのソース（起動、ネットワーク、FS、TFTP、LED、ログ、`app_ota.c` = 版の表示、確定、副面への書き込み、リセット。`app_wdt.c` = IWDT） |
 | `app/src/third_party/lwip/` | lwIP の tftp.c（修正版） |
 | `app/rx/` `app/rx_gen/` `app/rx_cfg/` | FSP が生成するファイル（手で編集しない） |
 | `boot/` | ブートローダ `rx74m_tftp_ota_boot`（MCUboot、Swap、ECDSA P-256）。`boot/src/hal_entry.c` と `boot/src/boot_keys.c`（公開鍵）だけが手書き |
@@ -59,7 +61,7 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 |---|---|
 | 主面に書く初回の FW（確定済み） | `python script/ota_sign.py app/Debug/rx74m_tftp_ota_demo.elf --version 1.0.0 --confirm -o test/out/ota/app_v1_confirm.bin` |
 | デバッガで副面に置く更新（テスト起動の要求つき） | `python script/ota_sign.py app/Debug/rx74m_tftp_ota_demo.elf --version 2.0.0 --pad -o test/out/ota/app_v2_pad.bin` |
-| TFTP / HTTP で送る更新（Phase 3） | `--confirm` も `--pad` も付けない |
+| TFTP で送る更新 | `python script/ota_sign.py app/Debug/rx74m_tftp_ota_demo.elf --version 1.2.0 -o test/out/ota/app_v120.bin`（`--confirm` も `--pad` も付けない。`--pad` を付けると面の大きさまで埋まり、受け付けない） |
 
 - スクリプトは ELF が 0xFFF10200 から始まり面に収まることを確かめ、`imgtool sign`（`--align 32 --max-align 32 --header-size 0x200 --pad-header --slot-size 0x70000 --max-sectors 14`）のあと `imgtool verify` で署名を確かめる。
 - 鍵の場所は `--key` か環境変数 `OTA_SIGN_KEY` で変えられる。
@@ -83,11 +85,34 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 - rfp-cli は MRAM を消去しない。書いた範囲だけが変わる。
 - OFS（GUI の設定）と、rfp-cli の `-fo` / `-dlm` / `-erase-chip` は使わない。戻せない操作が含まれる（[docs/phase0_plan.md](docs/phase0_plan.md) §12）。
 
-## 更新の流れ（Phase 2 時点）
-1. MCUboot が副面のトレーラに「テスト起動の要求」（magic）を見つけると、副面のイメージの署名を確かめてから、scratch を使って主面と入れ替える（Swap）。
-2. 新しい FW はテスト起動の状態で動く。UART に `fw version` と `ota: primary ... -> test boot, confirm pending` を出す。
-3. ネットワークと TFTP サーバが動いた状態が `APP_OTA_CONFIRM_DELAY_MS`（10 秒）続いたら、`boot_set_confirmed()` で確定する（`ota: confirm OK`）。
-4. 確定する前にリセットされると、MCUboot が元の FW に戻す（revert）。戻したあとの副面はトレーラが消えているので、再び入れ替わることはない。
+## 更新の流れ
+送り方: `python test/ota_put.py test/out/ota/app_v120.bin`（実機で確認）。どの TFTP クライアントでも、`firmware.bin` という名前で octet の put をすればよい（例: `tftp -i 192.168.11.100 PUT app_v120.bin firmware.bin`。Windows の tftp.exe では未確認）
+
+1. アプリが `firmware.bin` への put を受けると、副面のトレーラを消してから、受け取ったデータを 32B ずつ副面に書く。
+2. 最後のブロックで、ヘッダ（magic）と TLV までそろっているかを確かめ、`boot_set_pending(0)` でテスト起動を予約する。そのあと最後の ACK を返し、`APP_OTA_RESET_DELAY_MS`（500ms）後にソフトウェアリセット（SWRR）する。
+3. MCUboot が副面のトレーラに「テスト起動の要求」（magic）を見つけると、副面のイメージの署名を確かめてから、scratch を使って主面と入れ替える（Swap）。副面のトレーラに「テスト起動の要求」（magic）を見つけると、副面のイメージの署名を確かめてから、scratch を使って主面と入れ替える（Swap）。
+4. 新しい FW はテスト起動の状態で動く。UART に `fw version` と `ota: primary ... -> test boot, confirm pending` を出す。
+5. ネットワークと TFTP サーバが動いた状態が `APP_OTA_CONFIRM_DELAY_MS`（10 秒）続いたら、`boot_set_confirmed()` で確定する（`ota: confirm OK`）。
+6. 確定する前にリセットされると、MCUboot が元の FW に戻す（revert）。戻したあとの副面はトレーラが消えているので、再び入れ替わることはない。
+
+| 受け付けないもの | 結果（実機で確認） |
+|---|---|
+| テスト起動中（確定前）の更新 | `ota: confirm pending` で断る。副面に戻し先の旧 FW があるため |
+| イメージでないデータ、途中で切れたイメージ | 最後のブロックで ERROR を返す（`no image header` / `image truncated`）。リセットしない |
+| 面に入らない大きさ（`--pad` 付きなど） | 超えた時点で ERROR を返す（`image too large`） |
+| 転送の途中で止まったもの | タイムアウトで中止（`ota: aborted`）。トレーラは消えているので MCUboot は副面を使わない |
+| 署名が合わないもの（別の鍵、改ざん） | アプリは受け付けてリセットするが、MCUboot が署名の確認で断り、元の FW のまま起動する |
+| `firmware.bin` の get | `write only` で断る |
+
+### 固まった新 FW を戻す（IWDT）
+| 項目 | 内容 |
+|---|---|
+| 使うもの | IWDT（独立ウォッチドッグタイマ）のレジスタスタートモード。OFS0 は既定（IWDTSTRT=1）のままで、変えない |
+| 時間 | IWDTCLK（LOCO 32.768kHz の 1/2）の 1/256 × 2048 サイクル = 32 秒。WDT（PCLKB 系）では最長約 1.8 秒しか取れず、FS が満杯のときの LittleFS の停止（最長 14.1 秒を観測）でリセットされるため、IWDT にした |
+| 動かす場所 | `hal_entry()` の最初（`wdt_start()`）。メインループで毎回叩く（`wdt_kick()`）。一度動かすとリセットまで止められない |
+| 戻る仕組み | 確定前の FW が 32 秒叩かないと IWDT がリセットする。MCUboot は確定していない主面を見て元の FW に戻す |
+| 実機の結果 | 起動直後に固まる FW（`APP_TEST_HANG_AT_BOOT` を 1 にしてビルド）を TFTP で送ると、約 31.4 秒後にリセットされ（RSTSR1 の IWDTRF=1）、元の FW（確定済み）で起動した |
+| 守れない範囲 | `hal_entry()` より前（スタートアップ、BSP の初期化）で固まった場合は IWDT が動いていないので戻らない。そこまで守るには、ブートローダで IWDT を動かす（アプリは必ず叩く前提になる）か、OFS0 のオートスタートモードにする（OFS の変更が要る）|
 
 ## 試験
 | 種類 | コマンド |
@@ -95,6 +120,8 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | PC 単体試験（app_tftp.c を RAM 上の LittleFS で試す） | `sh test/pc/run.sh` |
 | UART の記録（別のウィンドウで流し続ける） | `powershell -ExecutionPolicy Bypass -File test/uart_cap.ps1 -Out test/out/uart.log -Seconds 1800 -Port COM8` |
 | 実機試験 T01〜T05、T08〜T15 | `python test/tftp_test.py --uartlog test/out/uart.log run all` |
+| TFTP で更新を送る | `python test/ota_put.py test/out/ota/app_v120.bin` |
+| 受け付けてはいけない更新の試験（リセットしないもの 5 件） | `python test/ota_neg.py test/out/ota/app_v130.bin test/out/ota/app_v110_confirm.bin` |
 | 電源断の試験 T06 / T07（手動） | `python test/tftp_test.py --uartlog <UART ログ> t06 prepare` → `t06 cut`（転送中に電源を切る）→ 再起動 → `t06 verify` → `t07 verify` |
 
 - `--uartlog` のファイルは 1 行 `HH:MM:SS.fff<TAB>本文<TAB>[hex]`。指定しない場合、ボード側ログの確認は UNCHECKED になる。
@@ -107,7 +134,7 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | モード | `octet`（バイナリ）だけ。`netascii` などは ERROR で断る |
 | ブロック長 | 512 B 固定（blksize などのオプションは使わない） |
 | 同時接続 | 1 つ（2 つ目は ERROR 2 で断る） |
-| ファイル名 | 1〜64 文字。`/` `\` と先頭の `.` は使えない（階層なし） |
+| ファイル名 | 1〜64 文字。`/` `\` と先頭の `.` は使えない（階層なし）。`firmware.bin` は更新用（FS には書かない） |
 | 保存先 | OctaFlash 0x30000000〜0x30FFFFFF（16MiB）、LittleFS 2.9.2 |
 | 書き込みの安全性 | 一時ファイルに書き、最後のブロックを受けたら rename で置き換える。転送の中断や電源断があっても、もとのファイルは残る |
 | 速度（実測） | PUT 約 100 KiB/s、GET 約 1 MiB/s |
@@ -125,6 +152,9 @@ tftp -i 192.168.11.100 GET board.bin back.bin
 | `APP_FS_OFFSET` / `APP_FS_SIZE` | 0 / 16MiB | FS の範囲（0x30000000 からの相対）。4096 の倍数。合計が 16MiB を超えるとビルドエラー |
 | `APP_TFTP_NAME_MAX` | 64 | ファイル名の最大長 |
 | `APP_OTA_CONFIRM_DELAY_MS` | 10000 | テスト起動した新 FW を確定するまでの待ち時間（ネットワークと TFTP が動いている間に数える） |
+| `APP_OTA_RESET_DELAY_MS` | 500 | 更新を受け取ってからリセットするまでの待ち時間（最後の ACK を送るため） |
+| `APP_OTA_TFTP_NAME` | `"firmware.bin"` | この名前への put は FS ではなく副面に書く |
+| `APP_TEST_HANG_AT_BOOT` | 0 | 試験用。1 にすると起動直後に IWDT を叩かずに止まる FW になる（固まった FW から戻ることの確認用） |
 
 - FS の範囲は、起動時にマウントできなければこの範囲だけをフォーマットする。範囲外は消さない。
 - XSPI は 3 バイトアドレス（1S-1S-1S）で使うので、先頭 16MiB までしか使えない。

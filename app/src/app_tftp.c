@@ -11,6 +11,7 @@
 #include "app_config.h"
 #include "app_led.h"
 #include "app_log.h"
+#include "app_ota.h"
 #include "app_tftp.h"
 
 /* tftp.c の TFTP_MAX_PAYLOAD_SIZE は非公開なので同じ値を持つ。これ未満のブロックが最後 */
@@ -24,6 +25,7 @@ typedef struct
     bool       in_use;
     bool       file_open;
     bool       write;
+    bool       ota;                    /* firmware.bin への put。FS ではなく副面に書く */
     bool       committed;
     bool       eof;
     char       name[APP_TFTP_NAME_MAX + 1];
@@ -68,7 +70,12 @@ static bool mode_is_octet (const char * mode)
     return true;
 }
 
-static const char * check_request (const char * fname, const char * mode)
+static bool is_ota_name (const char * fname)
+{
+    return 0 == strcmp(fname, APP_OTA_TFTP_NAME);
+}
+
+static const char * check_request (const char * fname, const char * mode, bool write)
 {
     size_t len = strlen(fname);
 
@@ -84,7 +91,14 @@ static const char * check_request (const char * fname, const char * mode)
         return "bad mode";
     }
 
-    if (!s_fs_ready)
+    /* 更新用の名前は読み出せない（FS に同名があっても返さない） */
+    if (is_ota_name(fname) && !write)
+    {
+        return "write only";
+    }
+
+    /* 更新は FS を使わないので、FS が使えなくても受け付ける */
+    if (!s_fs_ready && !is_ota_name(fname))
     {
         return "fs not ready";
     }
@@ -110,7 +124,7 @@ static void log_mem (void)
 static void * tftp_open (const char * fname, const char * mode, u8_t write)
 {
     const char * op  = (0U != write) ? "put" : "get";
-    const char * bad = check_request(fname, mode);
+    const char * bad = check_request(fname, mode, 0U != write);
     if (NULL != bad)
     {
         log_printf("tftp reject %s '%s' (%s)\n", op, fname, bad);
@@ -121,19 +135,35 @@ static void * tftp_open (const char * fname, const char * mode, u8_t write)
     tftp_handle_t * h = &s_h;
     (void) memset(h, 0, sizeof(*h));
 
-    /* 書き込みは一時ファイルに溜め、最後のブロックで rename して置き換える（途中で切れてももとのファイルを壊さない） */
-    int err = (0U != write) ?
-              fs_file_open(&h->file, APP_TFTP_TMP_NAME, LFS_O_WRONLY | LFS_O_CREAT | LFS_O_TRUNC) :
-              fs_file_open(&h->file, fname, LFS_O_RDONLY);
-    if (LFS_ERR_OK != err)
+    if ((0U != write) && is_ota_name(fname))
     {
-        log_printf("tftp reject %s '%s' (lfs err=%d)\n", op, fname, err);
+        bad = ota_begin();
+        if (NULL != bad)
+        {
+            log_printf("tftp reject %s '%s' (ota: %s)\n", op, fname, bad);
 
-        return NULL;
+            return NULL;
+        }
+
+        h->ota = true;
+    }
+    else
+    {
+        /* 書き込みは一時ファイルに溜め、最後のブロックで rename して置き換える（途中で切れてももとのファイルを壊さない） */
+        int err = (0U != write) ?
+                  fs_file_open(&h->file, APP_TFTP_TMP_NAME, LFS_O_WRONLY | LFS_O_CREAT | LFS_O_TRUNC) :
+                  fs_file_open(&h->file, fname, LFS_O_RDONLY);
+        if (LFS_ERR_OK != err)
+        {
+            log_printf("tftp reject %s '%s' (lfs err=%d)\n", op, fname, err);
+
+            return NULL;
+        }
+
+        h->file_open = true;
     }
 
     h->in_use    = true;
-    h->file_open = true;
     h->write     = (0U != write);
     (void) strcpy(h->name, fname);     /* 長さは check_request で確認済み */
     h->start_ms = sys_now();
@@ -154,7 +184,11 @@ static void tftp_close (void * handle)
         (void) fs_file_close(&h->file);
     }
 
-    if (h->write && !h->committed)
+    if (h->ota && !h->committed)
+    {
+        ota_abort();
+    }
+    else if (h->write && !h->committed)
     {
         /* 中断・タイムアウト・書き込みエラー。もとのファイルは残し、一時ファイルだけ消す */
         int err = lfs_remove(fs_lfs(), APP_TFTP_TMP_NAME);
@@ -211,9 +245,41 @@ static int tftp_read (void * handle, void * buf, int bytes)
     return (int) n;
 }
 
+static int ota_put (tftp_handle_t * h, struct pbuf * p)
+{
+    const char * err = NULL;
+    for (struct pbuf * q = p; (NULL != q) && (NULL == err); q = q->next)
+    {
+        err = ota_write(q->payload, q->len);
+    }
+
+    h->bytes += p->tot_len;
+
+    /* 最後のブロック。ACK を返す前に予約まで済ませる（リセットは ACK を送ったあと） */
+    if ((NULL == err) && (p->tot_len < APP_TFTP_BLOCK_SIZE))
+    {
+        err = ota_finish();
+        h->committed = (NULL == err);
+    }
+
+    if (NULL != err)
+    {
+        set_reason(h, "ota: %s", err);
+
+        return -1;
+    }
+
+    return 0;
+}
+
 static int tftp_write (void * handle, struct pbuf * p)
 {
     tftp_handle_t * h = (tftp_handle_t *) handle;
+
+    if (h->ota)
+    {
+        return ota_put(h, p);
+    }
 
     for (struct pbuf * q = p; NULL != q; q = q->next)
     {

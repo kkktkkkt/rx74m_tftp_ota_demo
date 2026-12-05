@@ -28,4 +28,13 @@
 /* テスト起動した新 FW を確定するまでの待ち時間。ネットワークと TFTP が動いた状態がこの間続いたら確定する */
 #define APP_OTA_CONFIRM_DELAY_MS    (10000U)
 
+/* 更新を受け取ってからリセットするまでの待ち時間。最後の応答（TFTP の ACK）を送り終えるため */
+#define APP_OTA_RESET_DELAY_MS      (500U)
+
+/* TFTP でこの名前に put すると、FS ではなく副面に書いて更新する */
+#define APP_OTA_TFTP_NAME           "firmware.bin"
+
+/* 試験 O04（起動直後に固まる FW）を作るときだけ 1 にする。WDT のリセットで元の FW に戻ることを確かめる */
+#define APP_TEST_HANG_AT_BOOT       (0)
+
 #endif /* APP_CONFIG_H */
