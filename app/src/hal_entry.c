@@ -5,6 +5,7 @@
 #include "app_led.h"
 #include "app_log.h"
 #include "app_net.h"
+#include "app_ota.h"
 #include "app_tftp.h"
 
 #define HEARTBEAT_MS    (500U)
@@ -23,6 +24,7 @@ void hal_entry (void)
 
     log_printf("\nrx74m_tftp_ota_demo build " __DATE__ " " __TIME__ " FSP %s\n", FSP_VERSION_STRING);
     log_printf("boot ok\n");
+    ota_boot_report();
 
     /* TFTP の転送時間の計測に sys_now() を使うため、ティックだけ先に動かす */
     net_core_init();
@@ -37,6 +39,8 @@ void hal_entry (void)
         led_set(LED_RED, true);
     }
 
+    /* healthy: 新 FW を確定してよい状態（ネットワークと TFTP が動いている） */
+    bool healthy = false;
     if (!net_init())
     {
         /* 停止はしない: ループを回してログを出し続け、原因を追えるようにする */
@@ -45,6 +49,10 @@ void hal_entry (void)
     else if (!tftp_server_start())
     {
         led_set(LED_RED, true);
+    }
+    else
+    {
+        healthy = true;
     }
 
     /* ループ内で待たないよう、周期処理は sys_now()（CMT0 1ms）基準で回す */
@@ -56,6 +64,7 @@ void hal_entry (void)
         net_poll();
 
         uint32_t now = sys_now();
+        ota_confirm_poll(healthy, now);
         if ((now - led_ms) >= HEARTBEAT_MS)
         {
             led_ms += HEARTBEAT_MS;

@@ -2,6 +2,24 @@
 #include "common_data.h"
 
 
+mram_instance_ctrl_t g_mram0_ctrl;
+const flash_cfg_t g_mram0_cfg =
+{
+    .data_flash_bgo = false,
+    .p_callback     = NULL,
+    .p_context      = NULL,
+    .irq            = FSP_INVALID_VECTOR,
+    .ipl            = BSP_IRQ_DISABLED,
+    .err_irq        = FSP_INVALID_VECTOR,
+    .err_ipl        = BSP_IRQ_DISABLED
+};
+/* Instance structure to use this module. */
+const flash_instance_t g_mram0 =
+{
+    .p_ctrl        = &g_mram0_ctrl,
+    .p_cfg         = &g_mram0_cfg,
+    .p_api         = &g_flash_on_mram
+};
 dmac_instance_ctrl_t g_transfer0_ctrl;
 transfer_info_t g_transfer0_info =
 {

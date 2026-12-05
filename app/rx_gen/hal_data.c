@@ -1,5 +1,8 @@
 /* generated HAL source file - do not edit */
 #include "hal_data.h"
+void * const gp_mcuboot_flash_ctrl = &g_mram0_ctrl;
+flash_cfg_t const * const gp_mcuboot_flash_cfg = &g_mram0_cfg;
+flash_instance_t const * const gp_mcuboot_flash_instance = &g_mram0;
 sci_b_uart_instance_ctrl_t     g_uart_log_ctrl;
 
             sci_b_baud_setting_t               g_uart_log_baud_setting =

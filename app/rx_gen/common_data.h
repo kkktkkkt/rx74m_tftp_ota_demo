@@ -3,6 +3,8 @@
 #define COMMON_DATA_H_
 #include <stdint.h>
 #include "bsp_api.h"
+#include "r_mram.h"
+#include "r_flash_api.h"
 #include "r_dmac.h"
 #include "r_transfer_api.h"
 #include "r_xspi_controller.h"
@@ -23,6 +25,12 @@
 #include "r_ioport.h"
 #include "bsp_pin_cfg.h"
 FSP_HEADER
+/* Flash on MRAM Instance */
+extern const flash_instance_t g_mram0;
+
+/** Access the MRAM instance using these structures when calling API functions directly (::p_api is not used). */
+extern mram_instance_ctrl_t g_mram0_ctrl;
+extern const flash_cfg_t g_mram0_cfg;
 /* Transfer on DMAC Instance. */
 extern const transfer_instance_t g_transfer0;
 

@@ -2,23 +2,25 @@
 
 EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による OTA 更新を足すデモです。更新の入口は TFTP とブラウザ（HTTP POST）の 2 つにする予定です。
 
-**現在は Phase 1（複製とベースライン）です。OTA はまだ入っていません。** 動くのは複製元と同じ TFTP サーバだけです。計画は [docs/phase0_plan.md](docs/phase0_plan.md) にあります。
+**現在は Phase 2（ブートローダと Swap）まで済んでいます。** MCUboot が署名を確かめてアプリを起動し、デバッガで副面に置いた新しい FW への入れ替え（Swap）、確定しなかったときの戻し、確定を実機で確かめました。TFTP / HTTP からの更新は Phase 3 以降です。計画は [docs/phase0_plan.md](docs/phase0_plan.md)、試験の記録は [docs/test_report.md](docs/test_report.md) にあります。
 
 | Phase | 内容 | 状態 |
 |---|---|---|
-| 1 | TFTP サーバの複製、`app/` への移動、改名、ベースラインの確認 | 作業中 |
-| 2 | ブートローダ（`boot/`）、Swap、消去単位の補正（下の節） | 未着手 |
+| 1 | TFTP サーバの複製、`app/` への移動、改名、ベースラインの確認 | 済み |
+| 2 | ブートローダ（`boot/`）、Swap、消去単位の補正（下の節） | 済み |
 | 3 以降 | TFTP / HTTP での更新、確認と戻し | 未着手 |
 
 ## ディレクトリ
 | パス | 内容 |
 |---|---|
 | `app/` | アプリ。e2 studio プロジェクト `rx74m_tftp_ota_demo` |
-| `app/src/` | アプリのソース（起動、ネットワーク、FS、TFTP、LED、ログ） |
+| `app/src/` | アプリのソース（起動、ネットワーク、FS、TFTP、LED、ログ、`app_ota.c` = 版の表示と確定） |
 | `app/src/third_party/lwip/` | lwIP の tftp.c（修正版） |
 | `app/rx/` `app/rx_gen/` `app/rx_cfg/` | FSP が生成するファイル（手で編集しない） |
-| `boot/` | ブートローダ `rx74m_tftp_ota_boot`（Phase 2 で作る。まだ無い） |
-| `test/` | PC 側の試験（`tftp_test.py`、`pc/`、`uart_cap.ps1`） |
+| `boot/` | ブートローダ `rx74m_tftp_ota_boot`（MCUboot、Swap、ECDSA P-256）。`boot/src/hal_entry.c` と `boot/src/boot_keys.c`（公開鍵）だけが手書き |
+| `solution/` | FSP の Solution `rx74m_tftp_ota_solution`。メモリ配置（下の表）、クロック、ピンを boot と app に渡す |
+| `script/ota_sign.py` | アプリの ELF を MCUboot のイメージに署名する |
+| `test/` | PC 側の試験（`tftp_test.py`、`pc/`、`uart_cap.ps1`、`ota_mram_dump.py` = MRAM の読み出しから各面のヘッダとトレーラを表示） |
 | `docs/` | `phase0_plan.md`（計画）、`tftp/`（複製元の TFTP サーバの設計・試験の記録） |
 
 ## 必要なもの
@@ -27,29 +29,65 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 - Renesas Flash Programmer（rfp-cli）。書き込みに使う
 - PC 側の試験には Python 3.14（標準ライブラリだけ）
 
+## メモリ配置（コード MRAM 1MB、Solution の raPartitions）
+| 領域 | アドレス | 大きさ |
+|---|---|---|
+| ブートローダ（MCUboot） | 0xFFF00000-0xFFF0FFFF | 64KB（使用 約 51KB） |
+| 主面（primary、実行する面） | 0xFFF10000-0xFFF7FFFF | 448KB（先頭 0x200 がイメージのヘッダ。アプリは 0xFFF10200 から） |
+| 副面（secondary、更新を置く面） | 0xFFF80000-0xFFFEFFFF | 448KB |
+| scratch（Swap の作業域） | 0xFFFF0000-0xFFFF7FFF | 32KB |
+| 未使用とリセットベクタ | 0xFFFF8000-0xFFFFFFFF | ブートローダのリセットベクタ（0xFFFFFFFC）がある |
+
 ## ビルド
 - e2 studio のワークスペースは**リポジトリの外**に作る（例: `D:\workspace\rx74m\fsp\ws_ota_demo`）。`.metadata/` をリポジトリに入れないため。
-- 生成物（`app/rx/` `app/rx_gen/` `app/rx_cfg/`）はリポジトリに入っているので、そのままビルドできる。`configuration.xml` を変えたときだけ、e2 studio で Generate Project Content を押す（e2studio-cli に生成のコマンドは無い）。
-- インポートのとき、e2 studio が生成物を LF で書き直すので、`git status` に `M` と出ることがある。中身は同じ（2026-12-05 に 465 ファイルすべてがインデックスとバイト単位で一致することを確認）。
-- コマンドライン（2026-12-05 に実行して確認。ビルドは約 36 秒）:
+- `solution/`、`boot/`、`app/` の 3 つをインポートし、この順にビルドする（Solution の設定が boot へ、boot の設定が app へ渡る）。
+- 生成物（`rx/` `rx_gen/` `rx_cfg/`）はリポジトリに入っているので、そのままビルドできる。`configuration.xml` を変えたときだけ、e2 studio で Generate Project Content を押す。
+- コマンドライン（e2 studio の GUI を閉じてから。2026-12-05 に確認）:
 
   ```
-  e2studio-cli.exe -data D:\workspace\rx74m\fsp\ws_ota_demo project import D:\workspace\rx74m\fsp\rx74m_tftp_ota_demo\app
-  e2studio-cli.exe -data D:\workspace\rx74m\fsp\ws_ota_demo project build rx74m_tftp_ota_demo/Debug
+  e2studioc.exe --launcher.suppressErrors -nosplash -application org.eclipse.cdt.managedbuilder.core.headlessbuild -data D:\workspace\rx74m\fsp\ws_ota_demo -build rx74m_tftp_ota_boot/Debug -build rx74m_tftp_ota_demo/Debug
   ```
-- 成果物: `app/Debug/rx74m_tftp_ota_demo.mot`
+- アプリのビルドの最後に、FSP の署名スクリプトが「ERROR: The application image version must be defined」を出す。FSP のサンプル鍵で署名しようとして版が無いために止まるもので、ELF と MOT はできている。署名は下の `script/ota_sign.py` で行う。
+- 成果物: `boot/Debug/rx74m_tftp_ota_boot.mot`、`app/Debug/rx74m_tftp_ota_demo.elf`
+
+## 署名
+- 鍵は ECDSA P-256。秘密鍵はリポジトリの外（`D:\workspace\rx74m\fsp\ota_keys\rx74m_ota_ecdsa_p256.pem`、パスワードなし）に置き、コミットしない（`.gitignore` に `*.pem` `keys/`）。FSP のサンプル鍵は使わない。
+- 公開鍵は `boot/src/boot_keys.c` にある。FSP が生成する `boot/rx/mcu-tools/MCUboot/sim/mcuboot-sys/csupport/keys.c`（サンプル鍵）は、`boot/.cproject` でビルドから外している。生成ファイル自体は変えていない。
+- 鍵を作り直すとき: `python boot/rx/mcu-tools/MCUboot/scripts/imgtool.py keygen -k <鍵>.pem -t ecdsa-p256` → `getpub -k <鍵>.pem -l c` の出力で `boot_keys.c` の配列を置き換え、ブートローダを書き直す。
+
+| 用途 | コマンド |
+|---|---|
+| 主面に書く初回の FW（確定済み） | `python script/ota_sign.py app/Debug/rx74m_tftp_ota_demo.elf --version 1.0.0 --confirm -o test/out/ota/app_v1_confirm.bin` |
+| デバッガで副面に置く更新（テスト起動の要求つき） | `python script/ota_sign.py app/Debug/rx74m_tftp_ota_demo.elf --version 2.0.0 --pad -o test/out/ota/app_v2_pad.bin` |
+| TFTP / HTTP で送る更新（Phase 3） | `--confirm` も `--pad` も付けない |
+
+- スクリプトは ELF が 0xFFF10200 から始まり面に収まることを確かめ、`imgtool sign`（`--align 32 --max-align 32 --header-size 0x200 --pad-header --slot-size 0x70000 --max-sectors 14`）のあと `imgtool verify` で署名を確かめる。
+- 鍵の場所は `--key` か環境変数 `OTA_SIGN_KEY` で変えられる。
 
 ## 書き込み（オンボードの E2 を使う）
-```
-rfp-cli -d RX74x -t e2l -if fine -a app/Debug/rx74m_tftp_ota_demo.mot -range FFF00000,FFFFFFFF -run
-```
+`R` は `rfp-cli -d RX74x -t e2l -if fine -noquery` とする。
+
+| 目的 | コマンド |
+|---|---|
+| ブートローダと初回の FW を書いて起動 | `R -p -v -range FFF00000,FFFFFFFF -file boot/Debug/rx74m_tftp_ota_boot.mot -bin FFF10000 test/out/ota/app_v1_confirm.bin -run` |
+| 副面に更新を置いて再起動（Swap が起きる） | `R -p -v -range FFF80000,FFFEFFFF -bin FFF80000 test/out/ota/app_v2_pad.bin -run` |
+| 副面を空にする | `R -p -v -range FFF80000,FFFEFFFF -bin FFF80000 <0xFF だけの 448KB のファイル>` |
+| コード MRAM を全部読む | `R -rb FFF00000 1048576 dump.bin` → `python test/ota_mram_dump.py dump.bin` |
+| 起動だけ（リセットして走らせる） | `R -sig -run` |
 
 | 状況 | 操作 |
 |---|---|
 | SW6-Pin1=OFF（Debug on-board） | オンボード E2 が電源投入後に MCU をリセット状態に保つ。`rfp-cli -d RX74x -t e2l -if fine -sig -run` で起動させる |
 
-- `-range` をコード MRAM（`FFF00000,FFFFFFFF`）の外へ広げない。
+- `-range` をコード MRAM（`FFF00000,FFFFFFFF`）の外へ広げない。`boot.mot` には OFS のレコードも入っているが、`-range` の外なので書かれない（rfp-cli の表示で、書いた範囲がコード MRAM だけであることを確認済み）。
+- rfp-cli は MRAM を消去しない。書いた範囲だけが変わる。
 - OFS（GUI の設定）と、rfp-cli の `-fo` / `-dlm` / `-erase-chip` は使わない。戻せない操作が含まれる（[docs/phase0_plan.md](docs/phase0_plan.md) §12）。
+
+## 更新の流れ（Phase 2 時点）
+1. MCUboot が副面のトレーラに「テスト起動の要求」（magic）を見つけると、副面のイメージの署名を確かめてから、scratch を使って主面と入れ替える（Swap）。
+2. 新しい FW はテスト起動の状態で動く。UART に `fw version` と `ota: primary ... -> test boot, confirm pending` を出す。
+3. ネットワークと TFTP サーバが動いた状態が `APP_OTA_CONFIRM_DELAY_MS`（10 秒）続いたら、`boot_set_confirmed()` で確定する（`ota: confirm OK`）。
+4. 確定する前にリセットされると、MCUboot が元の FW に戻す（revert）。戻したあとの副面はトレーラが消えているので、再び入れ替わることはない。
 
 ## 試験
 | 種類 | コマンド |
@@ -86,6 +124,7 @@ tftp -i 192.168.11.100 GET board.bin back.bin
 | `APP_IP_ADDR` / `APP_NETMASK` / `APP_GATEWAY` | 192.168.11.100 / 255.255.255.0 / 192.168.11.1 | ボードの IPv4 設定 |
 | `APP_FS_OFFSET` / `APP_FS_SIZE` | 0 / 16MiB | FS の範囲（0x30000000 からの相対）。4096 の倍数。合計が 16MiB を超えるとビルドエラー |
 | `APP_TFTP_NAME_MAX` | 64 | ファイル名の最大長 |
+| `APP_OTA_CONFIRM_DELAY_MS` | 10000 | テスト起動した新 FW を確定するまでの待ち時間（ネットワークと TFTP が動いている間に数える） |
 
 - FS の範囲は、起動時にマウントできなければこの範囲だけをフォーマットする。範囲外は消さない。
 - XSPI は 3 バイトアドレス（1S-1S-1S）で使うので、先頭 16MiB までしか使えない。
@@ -110,7 +149,7 @@ tftp reject get 'nofile.bin' (lfs err=-2)
 - `app/src/third_party/lwip/tftp.c` は lwIP STABLE-2_2_0_RELEASE の tftp.c に 2 か所の修正（`LOCAL PATCH`）を入れたもの。
 
 ## FSP の MCUboot Port（rm_mcuboot_port）の消去単位への対応
-**状態: Phase 2 で実装予定（まだコードは無い）。** 詳細は [docs/phase0_plan.md](docs/phase0_plan.md) §5、§16、§16.1。
+**状態: Phase 2 で実装し、実機で効果を確かめた（2026-12-05）。** 実装は `boot/src/hal_entry.c` と `app/src/app_ota.c` の `__wrap_flash_area_erase()`。詳細は [docs/phase0_plan.md](docs/phase0_plan.md) §5、§16、§16.1。
 
 ### 問題
 | 項目 | 内容 |
@@ -120,11 +159,12 @@ tftp reject get 'nofile.bin' (lfs err=-2)
 | 結果 | 32KB の消去で 32B しか消えない。32KB 未満の消去では何も消えない |
 | ハード | MRAM に消去の操作は無い。`R_MRAM_Erase` は 0xFF を書いて消去を模している（HW マニュアル R01UH1055JJ0110 §67.13.3） |
 
-### 影響（ソースからの推測。実機での確認は Phase 2）
-- Overwrite Only（FSP の既定）では表に出にくい。古いイメージは 32KB ごとに先頭 32B が消え、ヘッダの magic が消えて無効になるため。
-- Swap では次の問題が起きる見込み。
-  - 副面のトレーラの magic が消えずに残り、起動のたびに入れ替わる。
-  - 主面の image_ok / copy_done が残り、新 FW が確認済みに見えて元に戻らない。または途中の電源断から再開できない。
+### 影響（実機で確認）
+- Overwrite Only（FSP の既定）では表に出にくい（ソースからの推測）。古いイメージは 32KB ごとに先頭 32B が消え、ヘッダの magic が消えて無効になるため。
+- Swap では、修正を外したブートローダで次のことが起きた（[docs/test_report.md](docs/test_report.md) の A'）。
+  - 副面のトレーラの magic が消えずに残り、リセットのたびに v1 と v2 が入れ替わった。
+  - 主面の image_ok が前のイメージの値のまま残り、テスト起動の FW が確定済みに見えた（戻しの保護が効かない）。
+- 修正を入れたブートローダでは、Swap のあと副面のトレーラが 0xFF に消え、入れ替わりは 1 回で止まった。
 
 ### 経緯
 | FSP | `flash_map.c` の消去 |
@@ -146,7 +186,7 @@ tftp reject get 'nofile.bin' (lfs err=-2)
 /* RX FSP 1.0.0 flash_map.c passes len/32KB to R_MRAM_Erase, which counts 32B units (fixed in RA FSP v6.3.0) */
 int __wrap_flash_area_erase(const struct flash_area * area, uint32_t off, uint32_t len)
 {
-    if ((off + len) > area->fa_size) { return -1; }
+    if (((uint64_t) off + len) > area->fa_size) { return -1; }
     FSP_CRITICAL_SECTION_DEFINE;
     FSP_CRITICAL_SECTION_ENTER;
     fsp_err_t err = R_MRAM_Erase(gp_mcuboot_flash_ctrl, area->fa_off + off, len / BSP_FEATURE_MRAM_PROGRAMMING_SIZE_BYTES);
@@ -155,11 +195,12 @@ int __wrap_flash_area_erase(const struct flash_area * area, uint32_t off, uint32
 }
 ```
 
-### e2 studio での設定場所
-- Project Properties → C/C++ Build → Settings → Linker → Other の追加オプションに `-Wl,--wrap=flash_area_erase` を足す（正確な画面名は Phase 2 で確定する）。ブートローダとアプリの両方に入れる。設定は `.cproject` に保存される。
+### 設定場所
+- リンカの User defined options（`.cproject` の `linker.other.userDefinedOptions`）に `-Wl,--wrap=flash_area_erase` を足した。ブートローダとアプリの Debug と Release の 4 か所。e2 studio の画面では Project Properties → C/C++ Build → Settings → Linker → Other。
+- 効いているかは、ELF に `___wrap_flash_area_erase` があり、元の `_flash_area_erase` が無いこと（`rx-elf-nm`）で分かる。
 
-### 確認方法（Phase 2）
-- Swap の前後で、scratch と各面のトレーラを `rfp-cli -d RX74x -t e2l -if fine -rb <addr> <size> <file>` で読み、0xFF に消えていることを見る。
+### 確認方法
+- Swap の前後でコード MRAM を `rfp-cli ... -rb FFF00000 1048576 dump.bin` で読み、`python test/ota_mram_dump.py dump.bin` で各面のトレーラを見る。
 
 ### 外す条件
 - RX FSP の `flash_map.c` が直ったら（MRAM の分岐の `sector_size` が書き込み単位になったら）、`--wrap` と自前の関数を外す。

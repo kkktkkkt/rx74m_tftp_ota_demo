@@ -25,4 +25,7 @@
 /* TFTP のファイル名の最大長。tftp.c の TFTP_MAX_FILENAME_LEN（配列長）にも使うので整数リテラルで書く */
 #define APP_TFTP_NAME_MAX    (64)
 
+/* テスト起動した新 FW を確定するまでの待ち時間。ネットワークと TFTP が動いた状態がこの間続いたら確定する */
+#define APP_OTA_CONFIRM_DELAY_MS    (10000U)
+
 #endif /* APP_CONFIG_H */

@@ -80,7 +80,7 @@
     <node id="board.clock.i3cclk.div" option="board.clock.i3cclk.div.4"/>
     <node id="board.clock.uck.div" option="board.clock.uck.div.5"/>
     <node id="board.clock.u60ck.div" option="board.clock.u60ck.div.4"/>
-    <node id="board.clock.octaspiclk.div" option="board.clock.octaspiclk.div.2"/>
+    <node id="board.clock.octaspiclk.div" option="board.clock.octaspiclk.div.8"/>
     <node id="board.clock.adcclk.div" option="board.clock.adcclk.div.4"/>
     <node id="board.clock.eswclk.div" option="board.clock.eswclk.div.2"/>
     <node id="board.clock.eswphyclk.div" option="board.clock.eswphyclk.div.1"/>
@@ -121,7 +121,8 @@
     <node id="board.clock.pinout.source" option="board.clock.pinout.source.bclk"/>
   </raClockConfiguration>
   <raPinConfiguration>
-    <pincfg active="true" name="" symbol="">
+    <pincfg active="true" name="" symbol=""/>
+    <pincfg active="false" name="solution" symbol="">
       <configSetting altId="adc16h.an000.p400" configurationId="adc16h.an000" peripheral="ADC16H"/>
       <configSetting altId="adc16h.an001.p401" configurationId="adc16h.an001" peripheral="ADC16H"/>
       <configSetting altId="adc16h.an002.p402" configurationId="adc16h.an002" peripheral="ADC16H"/>
@@ -558,10 +559,10 @@
       <configSetting altId="sci0.txd000.p004" configurationId="sci0.txd000" peripheral="SCI0"/>
       <configSetting altId="sci1.rxd001.p900" configurationId="sci1.rxd001" peripheral="SCI1"/>
       <configSetting altId="sci1.txd001.p901" configurationId="sci1.txd001" peripheral="SCI1"/>
-      <configSetting altId="sci12.cts012_hash.p113" configurationId="sci12.cts012_hash" peripheral="SCI12"/>
-      <configSetting altId="sci12.cts_rts012_hash.p112" configurationId="sci12.cts_rts012_hash" peripheral="SCI12"/>
-      <configSetting altId="sci12.rxd012.p115" configurationId="sci12.rxd012" peripheral="SCI12"/>
-      <configSetting altId="sci12.txd012.p114" configurationId="sci12.txd012" peripheral="SCI12"/>
+      <configSetting altId="sci12.cts012_hash.p113" configurationId="sci12.cts012_hash" isUsedByDriver="true" peripheral="SCI12"/>
+      <configSetting altId="sci12.cts_rts012_hash.p112" configurationId="sci12.cts_rts012_hash" isUsedByDriver="true" peripheral="SCI12"/>
+      <configSetting altId="sci12.rxd012.p115" configurationId="sci12.rxd012" isUsedByDriver="true" peripheral="SCI12"/>
+      <configSetting altId="sci12.txd012.p114" configurationId="sci12.txd012" isUsedByDriver="true" peripheral="SCI12"/>
       <configSetting altId="sci6.cts_rts006_hash.p907" configurationId="sci6.cts_rts006_hash" peripheral="SCI6"/>
       <configSetting altId="sci6.rxd006.p905" configurationId="sci6.rxd006" peripheral="SCI6"/>
       <configSetting altId="sci6.txd006.p904" configurationId="sci6.txd006" peripheral="SCI6"/>
