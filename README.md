@@ -2,7 +2,7 @@
 
 EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による OTA 更新を足すデモです。更新の入口は TFTP とブラウザ（HTTP POST）の 2 つにする予定です。
 
-**現在は Phase 3（TFTP からの更新と IWDT）まで済んでいます。** TFTP で `firmware.bin` に put すると、アプリが副面に書いてテスト起動を予約し、ソフトウェアリセットします。MCUboot が署名を確かめて入れ替え（Swap）、新しい FW が 10 秒動いたら確定します。確定する前にリセットされたとき、または新しい FW が固まって IWDT（独立ウォッチドッグタイマ）が切れたときは、元の FW に戻ります。ここまでを実機で確かめました。HTTP からの更新は Phase 4 です。計画（`docs/phase0_plan.md`）、試験の記録（`docs/test_report.md`）、試験スクリプト（`test/`）は手元だけに置き、Git には入れていません。本文中の `docs/` と `test/` への参照はその手元のファイルを指します。
+**現在は Phase 5（TFTP とブラウザからの更新、IWDT、異常系の試験）まで済んでいます。** TFTP で `firmware.bin` に put すると、アプリが副面に書いてテスト起動を予約し、ソフトウェアリセットします。MCUboot が署名を確かめて入れ替え（Swap）、新しい FW が 10 秒動いたら確定します。確定する前にリセットされたとき、または新しい FW が固まって IWDT（独立ウォッチドッグタイマ）が切れたときは、元の FW に戻ります。ブラウザから `http://192.168.11.100/` を開いてファイルを送っても、同じ流れで更新します。ここまでを実機で確かめました。計画（`docs/phase0_plan.md`）、試験の記録（`docs/test_report.md`）、試験スクリプト（`test/`）は手元だけに置き、Git には入れていません。本文中の `docs/` と `test/` への参照はその手元のファイルを指します。
 
 | Phase | 内容 | 状態 |
 |---|---|---|
@@ -10,7 +10,7 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | 2 | ブートローダ（`boot/`）、Swap、消去単位の補正（下の節） | 済み |
 | 3（前半） | 副面への書き込み（`ota_begin` / `ota_write` / `ota_finish`）、TFTP からの更新、ソフトウェアリセット | 済み |
 | 3（後半） | IWDT（固まった新 FW を戻す） | 済み |
-| 4 | ブラウザ（HTTP POST）からの更新 | コード（`app_http.c`）だけ用意。FSP の GUI で lwIP の TCP と HTTP Server を足すまで中身はビルドされない。未確認 |
+| 4 | ブラウザ（HTTP POST）からの更新 | 済み |
 | 5 | 異常系の試験 | 済み（電源断はリセットで代用）。LittleFS の lookahead を広げた（下の「注意」） |
 | 6 以降 | HTTPS を入れたときのサイズの見積もりなど | 未着手 |
 
@@ -18,7 +18,8 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | パス | 内容 |
 |---|---|
 | `app/` | アプリ。e2 studio プロジェクト `rx74m_tftp_ota_demo` |
-| `app/src/` | アプリのソース（起動、ネットワーク、FS、TFTP、LED、ログ、`app_ota.c` = 版の表示、確定、副面への書き込み、リセット。`app_wdt.c` = IWDT） |
+| `app/src/` | アプリのソース（起動、ネットワーク、FS、TFTP、LED、ログ、`app_ota.c` = 版の表示、確定、副面への書き込み、リセット。`app_wdt.c` = IWDT。`app_http.c` = 更新ページと POST の受け口） |
+| `app/src/fsdata/` | lwIP httpd の見本のファイル（FSP が生成。404 ページなど。更新ページは使わない） |
 | `app/src/third_party/lwip/` | lwIP の tftp.c（修正版） |
 | `app/rx/` `app/rx_gen/` `app/rx_cfg/` | FSP が生成するファイル（手で編集しない） |
 | `boot/` | ブートローダ `rx74m_tftp_ota_boot`（MCUboot、Swap、ECDSA P-256）。`boot/src/hal_entry.c` と `boot/src/boot_keys.c`（公開鍵）だけが手書き |
@@ -106,6 +107,17 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | 署名が合わないもの（別の鍵、改ざん） | アプリは受け付けてリセットするが、MCUboot が署名の確認で断り、元の FW のまま起動する |
 | `firmware.bin` の get | `write only` で断る |
 
+### ブラウザからの更新（HTTP）
+| 項目 | 内容 |
+|---|---|
+| ページ | `http://192.168.11.100/`。FW に内蔵（`app/src/app_http.c`）。現在の版（`/version.txt`、2 秒ごと）、ファイル選択、送信ボタン、進み具合のバー、結果を出す |
+| 送り方 | ページの JavaScript が `POST /update` に、ファイルをそのまま本文にして送る（`Content-Type: application/octet-stream`、multipart は使わない） |
+| コマンドで送る | `curl -H "Content-Type: application/octet-stream" --data-binary @test/out/ota/app_v280.bin http://192.168.11.100/update` |
+| 応答 | 本文 `OK <バイト数> bytes, rebooting to test the new FW` または `NG <理由>`（理由は TFTP と同じ。ほかに `no Content-Length`、`incomplete body`） |
+| そのあと | TFTP と同じ（テスト起動の予約、500ms 後にリセット、10 秒で確定） |
+| FSP の設定 | lwIP の `LwIP TCP` を Enabled。LwIP HTTP Server を追加し、Support POST、Custom Files、Dynamic Headers を Enabled。HTTPS は Disabled、ポート 80 |
+| 同時 | 更新は 1 つずつ。TFTP の更新中や確定前は断る（副面を共有するため）。POST の途中で接続が切れたら、書きかけは捨てる（`ota: aborted`） |
+
 ### 固まった新 FW を戻す（IWDT）
 | 項目 | 内容 |
 |---|---|
@@ -123,6 +135,7 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | UART の記録（別のウィンドウで流し続ける） | `powershell -ExecutionPolicy Bypass -File test/uart_cap.ps1 -Out test/out/uart.log -Seconds 1800 -Port COM8` |
 | 実機試験 T01〜T05、T08〜T15 | `python test/tftp_test.py --uartlog test/out/uart.log run all` |
 | TFTP で更新を送る | `python test/ota_put.py test/out/ota/app_v120.bin` |
+| HTTP で更新を送る | 上の「ブラウザからの更新」の curl、またはブラウザ |
 | 受け付けてはいけない更新の試験（リセットしないもの 5 件） | `python test/ota_neg.py test/out/ota/app_v130.bin test/out/ota/app_v110_confirm.bin` |
 | 電源断の試験 T06 / T07（手動） | `python test/tftp_test.py --uartlog <UART ログ> t06 prepare` → `t06 cut`（転送中に電源を切る）→ 再起動 → `t06 verify` → `t07 verify` |
 
