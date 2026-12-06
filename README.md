@@ -14,6 +14,11 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | 5 | 異常系の試験 | 済み（電源断はリセットで代用）。LittleFS の lookahead を広げた（下の「注意」） |
 | 6 以降 | HTTPS を入れたときのサイズの見積もりなど | 未着手 |
 
+## デモ
+PC から TFTP で `firmware.bin` を送り、v2.8.0 から v2.9.0 に更新したときの記録です（実機）。上はボードの HTTP サーバが出す更新ページ、下はボードの UART ログです。TFTP の転送は実際には 0.12 秒で終わるので、GIF ではゆっくり見せています。
+
+![TFTP による FW 更新デモ](media/tftp_ota_demo.gif)
+
 ## ディレクトリ
 | パス | 内容 |
 |---|---|
@@ -22,6 +27,7 @@ EK-RX74M の TFTP サーバ（lwIP + LittleFS）に、MCUboot（Swap）による
 | `app/src/fsdata/` | lwIP httpd の見本のファイル（FSP が生成。404 ページなど。更新ページは使わない） |
 | `app/src/third_party/lwip/` | lwIP の tftp.c（修正版） |
 | `app/rx/` `app/rx_gen/` `app/rx_cfg/` | FSP が生成するファイル（手で編集しない） |
+| `media/` | README のデモ GIF |
 | `boot/` | ブートローダ `rx74m_tftp_ota_boot`（MCUboot、Swap、ECDSA P-256）。`boot/src/hal_entry.c` と `boot/src/boot_keys.c`（公開鍵）だけが手書き |
 | `solution/` | FSP の Solution `rx74m_tftp_ota_solution`。メモリ配置（下の表）、クロック、ピンを boot と app に渡す |
 | `script/ota_sign.py` | アプリの ELF を MCUboot のイメージに署名する |
