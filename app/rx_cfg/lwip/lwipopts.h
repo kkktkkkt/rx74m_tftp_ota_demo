@@ -146,7 +146,7 @@ extern "C" {
             #define LWIP_UDPLITE ((0))
             #define UDP_TTL (IP_DEFAULT_TTL)
             #define LWIP_NETBUF_RECVINFO ((0))
-            #define LWIP_TCP ((0))
+            #define LWIP_TCP ((1))
             #define TCP_TTL (IP_DEFAULT_TTL)
             #define TCP_WND ((4 * TCP_MSS))
             #define TCP_MAXRTX (12)

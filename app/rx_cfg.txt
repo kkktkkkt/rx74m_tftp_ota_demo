@@ -1094,7 +1094,7 @@ FSP Configuration
     Callback-style APIs: UDP: LwIP UDP lite: Disabled
     Callback-style APIs: UDP: UDP TTL: IP_DEFAULT_TTL
     Callback-style APIs: UDP: LwIP netbuf recvinfo: Disabled
-    Callback-style APIs: TCP: LwIP TCP: Disabled
+    Callback-style APIs: TCP: LwIP TCP: Enabled
     Callback-style APIs: TCP: TCP TTL: IP_DEFAULT_TTL
     Callback-style APIs: TCP: TCP window size: (4 * TCP_MSS)
     Callback-style APIs: TCP: TCP max rtx: 12
@@ -1367,6 +1367,57 @@ FSP Configuration
   Module "MRAM (r_mram)"
     Parameter Checking: Default (BSP)
     
+  Module "LwIP HTTP Server"
+    LwIP HTTPD CGI (old style): Disabled
+    LwIP HTTPD CGI SSI (new style): Disabled
+    LwIP HTTPD SSI: Disabled
+    LwIP HTTPD SSI Raw: Disabled
+    LwIP HTTPD SSI By File Extension: Enabled
+    LwIP HTTPD SSI Extension: ".shtml", ".shtm", ".ssi", ".xml", ".json"
+    LwIP HTTPD Support POST: Enabled
+    LwIP HTTPD Maximum CGI Parameters: 16
+    LwIP HTTPD SSI Multipart: Disabled
+    LwIP HTTPD Maximum Tag Name Length: 8
+    LwIP HTTPD Maximum Tag Insert Length: 192
+    LwIP HTTPD POST Manual WND: Disabled
+    HTTPD Server Agent: lwIP/" LWIP_VERSION_STRING " (http://savannah.nongnu.org/projects/lwip)
+    LwIP HTTPD Dynamic Headers: Enabled
+    HTTPD Debug: Disabled
+    HTTPD Use Mem Pool: Disabled
+    HTTPD Server Port: 80
+    HTTPD Server Port HTTPS: 443
+    HTTPD Enable HTTPS: Disabled
+    HTTPD Maximum Retries: 4
+    HTTPD Poll Interval: 4
+    HTTPD TCP Priority: 1
+    LwIP HTTPD Timing: Disabled
+    HTTPD Debug Timing: Disabled
+    LwIP HTTPD Support Extstatus: Disabled
+    LwIP HTTPD Support V09: Enabled
+    LwIP HTTPD Support 11 Keepalive: Disabled
+    LwIP HTTPD Support Requestlist: Enabled
+    LwIP HTTPD Request Queuelen: 5
+    LwIP HTTPD Request Bufsize: LWIP_HTTPD_MAX_REQ_LENGTH
+    LwIP HTTPD Maximum Request Length: LWIP_MIN(1023, (LWIP_HTTPD_REQ_QUEUELEN * PBUF_POOL_BUFSIZE))
+    LwIP HTTPD Maximum Request URI Length: 63
+    LwIP HTTPD POST Maximum Response URI Length: 63
+    LwIP HTTPD SSI Include Tag: Enabled
+    LwIP HTTPD Abort On Close Memory Error: Disabled
+    LwIP HTTPD Kill Old On Connections Exceeded: Disabled
+    LwIP HTTPD Omit Header For Extensionless URI: Disabled
+    HTTPD Limit Sending To 2mss: Enabled
+    HTTPD Maximum Write Length: altcp_mss
+    LwIP HTTPD Custom Files: Enabled
+    LwIP HTTPD Dynamic File Read: Disabled
+    LwIP HTTPD File State: Disabled
+    LwIP HTTPD File Extension: Disabled
+    HTTPD Precalculated Checksum: Disabled
+    LwIP HTTPD FS Async Read: Disabled
+    HTTPD Fsdata File: fsdata_sample.c
+    HTTP Is Data Volatile: Allow Copy
+    LwIP HTTPD Use Default Template: Enabled FSdata Generator
+    
+  Module "LwIP HTTP Server FS"
   HAL
     Instance "g_ioport I/O Port (r_ioport)"
       Name: g_ioport
@@ -1540,33 +1591,6 @@ FSP Configuration
                 TX_CLK Delay: Default
                 RX_CLK Delay: Default
                 
-              Instance "g_rmac_phy_lsi1 Ethernet PHY-LSI"
-                Name: g_rmac_phy_lsi1
-                PHY-LSI Address: 0
-                PHY-LSI type: Kit Component
-                TX_CLK Delay: Default
-                RX_CLK Delay: Default
-                
-            Instance "g_rmac_phy1 Ethernet (r_rmac_phy)"
-              Name: g_rmac_phy1
-              Channel: 0
-              Default PHY-LSI port: 0
-              PHY-LSI Reset Completion Timeout: 0x00020000
-              Select MII type: GMII
-              Port Custom Init Function: NULL
-              Port Custom Link Partner Ability Get Function: NULL
-              Flow Control: Disable
-              Management frame format: Clause 22 frame format
-              MDC clock rate (Hz): 2500000
-              MDIO hold timing adjustment: 0
-              MDIO capture timing adjustment: 0
-              Frame preemption: Disable
-              Verify frame interval: 10
-              Interrupts: Context: NULL
-              Interrupts: Callback: NULL
-              Interrupts: ETHA0 status interrupt priority: 
-              Interrupts: ETHA1 status interrupt priority: 
-              
       Instance "lwIP system baremetal (rm_lwip_sys_baremetal)"
         Instance "g_timer0 Timer, Compare Match Timer (r_cmt)"
           General: Name: g_timer0
@@ -1640,3 +1664,153 @@ FSP Configuration
       Instance "g_mram0 MRAM (r_mram)"
         Name: g_mram0
         
+    Instance "LwIP HTTP Server"
+      Instance "lwIP tcpip (lwip_tcpip)"
+        
+        Instance "lwIP Wrapper to g_lwip_ether0 (rm_lwip_ether)"
+          Name: g_lwip_ether0
+          MTU: 1500
+          Netif flags: BROADCAST, ETHARP
+          Zero-copy mode: Disable
+          RX buffer pool size: 10
+          Link check interval: 100
+          RTOS: RX thread stacksize: 1024
+          RTOS: RX thread priority: 4
+          
+          Instance "g_ether0 Ethernet MAC (r_rmac)"
+            General: Name: g_ether0
+            General: Channel: 0
+            General: Zero-copy Mode: Disable
+            Filters: Multicast Mode: Enable
+            Filters: Promiscuous Mode: Disable
+            General: Flow control functionality: Disable
+            Buffers: Padding size: Disable
+            Buffers: Padding offset: 0
+            Filters: Broadcast filter: 0
+            General: MAC address: 02:52:58:74:4D:01
+            Buffers: TX queue length: 3
+            Buffers: RX queue length: 3
+            Buffers: TX queue num: 2
+            Buffers: RX queue num: 2
+            Buffers: Number of TX buffer: 12
+            Buffers: Number of RX buffer: 12
+            Buffers: Buffer size: 1514
+            Interrupts: Magic packet interrupt priority: Disabled
+            Interrupts: Callback: rm_lwip_ether_callback
+            Buffers: Allocate RX buffer: Enable
+            Buffers: Number of node num: 24
+            Timestamp: TS queue length: 8
+            Forwarding: Transmission descriptor format: Transmission direct descriptor
+            Forwarding: Port based forwarding for reception: Disabled
+            
+            Instance "g_layer3_switch0 Switch (r_layer3_switch)"
+              Name: g_layer3_switch0
+              Channel: 0
+              Context: NULL
+              Callback: NULL
+              Interrupts: Interrupt priority: Priority 2
+              Ports: Port 0: Forwarding: CPU
+              Ports: Port 1: Forwarding: CPU
+              Ports: CPU: Forwarding: 
+              Ports: Port 0: IPV queues for preemptable frames: 
+              Ports: Port 1: IPV queues for preemptable frames: 
+              Ports: Port 0: Minimum fragment size of preemptable frames: 64 bytes
+              Ports: Port 1: Minimum fragment size of preemptable frames: 64 bytes
+              Ports: Port 0: MAC address: 02:52:58:74:4D:01
+              Ports: Port 1: MAC address: 00:11:22:33:44:55
+              Ports: Port 0: IPV queue depth: Queue 0: 64
+              Ports: Port 0: IPV queue depth: Queue 1: 64
+              Ports: Port 0: IPV queue depth: Queue 2: 64
+              Ports: Port 0: IPV queue depth: Queue 3: 64
+              Ports: Port 0: IPV queue depth: Queue 4: 64
+              Ports: Port 0: IPV queue depth: Queue 5: 64
+              Ports: Port 0: IPV queue depth: Queue 6: 64
+              Ports: Port 0: IPV queue depth: Queue 7: 64
+              Ports: Port 1: IPV queue depth: Queue 0: 64
+              Ports: Port 1: IPV queue depth: Queue 1: 64
+              Ports: Port 1: IPV queue depth: Queue 2: 64
+              Ports: Port 1: IPV queue depth: Queue 3: 64
+              Ports: Port 1: IPV queue depth: Queue 4: 64
+              Ports: Port 1: IPV queue depth: Queue 5: 64
+              Ports: Port 1: IPV queue depth: Queue 6: 64
+              Ports: Port 1: IPV queue depth: Queue 7: 64
+              Ports: Port 0: Callback: NULL
+              Ports: Port 1: Callback: NULL
+              Ports: Port 0: Context: NULL
+              Ports: Port 1: Context: NULL
+              Ports: Port 0: GPTP timer number: Timer 0
+              Ports: Port 1: GPTP timer number: Timer 1
+              Number of Layer 3 routing entries: 10
+              Interrupts: ETHA0 error interrupt priority: Priority 2
+              Interrupts: ETHA1 error interrupt priority: Priority 2
+              CBS: Port 0 Band width ( % ): Queue 0: 0
+              CBS: Port 0 Band width ( % ): Queue 1: 0
+              CBS: Port 0 Band width ( % ): Queue 2: 0
+              CBS: Port 0 Band width ( % ): Queue 3: 0
+              CBS: Port 0 Band width ( % ): Queue 4: 0
+              CBS: Port 0 Band width ( % ): Queue 5: 0
+              CBS: Port 0 Band width ( % ): Queue 6: 0
+              CBS: Port 0 Band width ( % ): Queue 7: 0
+              CBS: Port 1 Band width ( % ): Queue 0: 0
+              CBS: Port 1 Band width ( % ): Queue 1: 0
+              CBS: Port 1 Band width ( % ): Queue 2: 0
+              CBS: Port 1 Band width ( % ): Queue 3: 0
+              CBS: Port 1 Band width ( % ): Queue 4: 0
+              CBS: Port 1 Band width ( % ): Queue 5: 0
+              CBS: Port 1 Band width ( % ): Queue 6: 0
+              CBS: Port 1 Band width ( % ): Queue 7: 0
+              CBS: Port 0 Maximum burst frame number: Queue 0: 0
+              CBS: Port 0 Maximum burst frame number: Queue 1: 0
+              CBS: Port 0 Maximum burst frame number: Queue 2: 0
+              CBS: Port 0 Maximum burst frame number: Queue 3: 0
+              CBS: Port 0 Maximum burst frame number: Queue 4: 0
+              CBS: Port 0 Maximum burst frame number: Queue 5: 0
+              CBS: Port 0 Maximum burst frame number: Queue 6: 0
+              CBS: Port 0 Maximum burst frame number: Queue 7: 0
+              CBS: Port 1 Maximum burst frame number: Queue 0: 0
+              CBS: Port 1 Maximum burst frame number: Queue 1: 0
+              CBS: Port 1 Maximum burst frame number: Queue 2: 0
+              CBS: Port 1 Maximum burst frame number: Queue 3: 0
+              CBS: Port 1 Maximum burst frame number: Queue 4: 0
+              CBS: Port 1 Maximum burst frame number: Queue 5: 0
+              CBS: Port 1 Maximum burst frame number: Queue 6: 0
+              CBS: Port 1 Maximum burst frame number: Queue 7: 0
+              
+              Instance "g_rmac_phy0 Ethernet (r_rmac_phy)"
+                Name: g_rmac_phy0
+                Channel: 0
+                Default PHY-LSI port: 0
+                PHY-LSI Reset Completion Timeout: 0x00020000
+                Select MII type: MII
+                Port Custom Init Function: NULL
+                Port Custom Link Partner Ability Get Function: NULL
+                Flow Control: Disable
+                Management frame format: Clause 22 frame format
+                MDC clock rate (Hz): 2500000
+                MDIO hold timing adjustment: 1
+                MDIO capture timing adjustment: 1
+                Frame preemption: Disable
+                Verify frame interval: 10
+                Interrupts: Context: NULL
+                Interrupts: Callback: NULL
+                Interrupts: ETHA0 status interrupt priority: Disabled
+                Interrupts: ETHA1 status interrupt priority: Disabled
+                
+                Instance "g_rmac_phy_lsi0 Ethernet PHY-LSI"
+                  Name: g_rmac_phy_lsi0
+                  PHY-LSI Address: 0
+                  PHY-LSI type: Kit Component
+                  TX_CLK Delay: Default
+                  RX_CLK Delay: Default
+                  
+        Instance "lwIP system baremetal (rm_lwip_sys_baremetal)"
+          Instance "g_timer0 Timer, Compare Match Timer (r_cmt)"
+            General: Name: g_timer0
+            General: Channel: 0
+            General: Mode: Periodic
+            General: Period: 1
+            General: Period Unit: Milliseconds
+            Interrupts: Callback: rm_lwip_sys_baremetal_timer_callback
+            Interrupts: Compare Match Interrupt Priority: Priority 2
+            
+      Instance "LwIP HTTP Server FS"

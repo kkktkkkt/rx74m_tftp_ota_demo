@@ -395,6 +395,14 @@
       <description>MCUboot Image Utilities</description>
       <originalPack>Linaro.MCUboot.2.1.0+renesas.6.fsp.1.0.0.pack</originalPack>
     </component>
+    <component apiversion="" class="LwIP" condition="" group="HTTPServer" subgroup="Source" variant="" vendor="LwIP_TCPIP" version="2.2.0+fsp.1.0.0">
+      <description>lwIP HTTP server</description>
+      <originalPack>lwIP.lwIP.2.2.0+fsp.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="LwIP" condition="" group="HTTPServer" subgroup="fsdata" variant="" vendor="LwIP_TCPIP" version="2.2.0+fsp.1.0.0">
+      <description>lwIP HTTP server File system</description>
+      <originalPack>lwIP.lwIP.2.2.0+fsp.1.0.0.pack</originalPack>
+    </component>
   </raComponentSelection>
   <raElcConfiguration/>
   <raIcuConfiguration/>
@@ -643,6 +651,8 @@
     <module id="module.driver.flash_on_mram.70219022">
       <property id="module.driver.mram.name" value="g_mram0"/>
     </module>
+    <module id="module.lwip.http_server.1877158178"/>
+    <module id="module.lwip.http_server_fsdata_template.98224039"/>
     <context id="_hal.0">
       <stack module="module.driver.ioport_on_ioport.0"/>
       <stack module="module.driver.uart_on_sci_b_uart.0"/>
@@ -652,9 +662,7 @@
             <stack module="module.driver.layer3_switch.1" requires="module.driver.ether.requires.ether_switch_on_layer3_switch">
               <stack module="module.driver.ether_phy_on_rmac_phy.1" requires="module.driver.layer3_switch.requires.rmac_phy_1">
                 <stack module="module.driver.ether_phy_lsi_on_rmac_phy.1" requires="module.driver.ether_phy.requires.phy_lsi0"/>
-                <stack module="module.driver.ether_phy_lsi_on_rmac_phy.1865410125" requires="module.driver.ether_phy.requires.phy_lsi1"/>
               </stack>
-              <stack module="module.driver.ether_phy_on_rmac_phy.333831463" requires="module.driver.layer3_switch.requires.rmac_phy_2"/>
             </stack>
           </stack>
         </stack>
@@ -671,6 +679,23 @@
       </stack>
       <stack module="module.middleware.mcuboot_image_utilities.1968956800">
         <stack module="module.driver.flash_on_mram.70219022" requires="module.middleware.mcuboot_image_utilities.requires.flash"/>
+      </stack>
+      <stack module="module.lwip.http_server.1877158178">
+        <stack module="module.middleware.lwip_tcpip.1" requires="module.lwip.http_server.requires.lwip.tcpip">
+          <stack module="module.middleware.lwip_nic_on_ether.1" requires="module.middleware.lwip_tcp_on_lwip.requires.lwip_tcpip_nic">
+            <stack module="module.driver.ether_on_rmac.1" requires="module.middleware.lwip_nic_on_ether.requires.ether">
+              <stack module="module.driver.layer3_switch.1" requires="module.driver.ether.requires.ether_switch_on_layer3_switch">
+                <stack module="module.driver.ether_phy_on_rmac_phy.1" requires="module.driver.layer3_switch.requires.rmac_phy_1">
+                  <stack module="module.driver.ether_phy_lsi_on_rmac_phy.1" requires="module.driver.ether_phy.requires.phy_lsi0"/>
+                </stack>
+              </stack>
+            </stack>
+          </stack>
+          <stack module="module.middleware.lwip_sys_baremetal.1" requires="module.middleware.lwip_tcp_on_lwip.requires.lwip_tcpip_sys">
+            <stack module="module.driver.timer_on_cmt.1" requires="module.middleware.lwip_beametal_on_lwip.requires.lwip_sys_baremetal"/>
+          </stack>
+        </stack>
+        <stack module="module.lwip.http_server_fsdata_template.98224039" requires="module.lwip.http_server.requires.lwip.http_server_fsdata"/>
       </stack>
     </context>
     <config id="config.driver.dmac">
@@ -805,7 +830,7 @@
       <property id="config.middleware.lwip_tcpip.lwip_udplite" value="config.middleware.lwip_tcpip.lwip_udplite.disabled"/>
       <property id="config.middleware.lwip_tcpip.udp_ttl" value="IP_DEFAULT_TTL"/>
       <property id="config.middleware.lwip_tcpip.lwip_netbuf_recvinfo" value="config.middleware.lwip_tcpip.lwip_netbuf_recvinfo.disabled"/>
-      <property id="config.middleware.lwip_tcpip.lwip_tcp" value="config.middleware.lwip_tcpip.lwip_tcp.disabled"/>
+      <property id="config.middleware.lwip_tcpip.lwip_tcp" value="config.middleware.lwip_tcpip.lwip_tcp.enabled"/>
       <property id="config.middleware.lwip_tcpip.tcp_ttl" value="IP_DEFAULT_TTL"/>
       <property id="config.middleware.lwip_tcpip.tcp_wnd" value="(4 * TCP_MSS)"/>
       <property id="config.middleware.lwip_tcpip.tcp_maxrtx" value="12"/>
@@ -1045,6 +1070,56 @@
       <property id="config.driver.rmac_phy.target_ksz8081mnx" value="config.driver.rmac_phy.target_ksz8081mnx.disabled"/>
       <property id="config.driver.rmac_phy.use_custom_phy_lsi" value="config.driver.rmac_phy.use_custom_phy_lsi.disabled"/>
       <property id="config.driver.rmac_phy.use_reference_clock" value="config.driver.rmac_phy.use_reference_clock.default"/>
+    </config>
+    <config id="config.lwip.http_server">
+      <property id="config.lwip.http_server.cgi" value="config.lwip.http_server.cgi.disabled"/>
+      <property id="config.lwip.http_server.cgi_ssi" value="config.lwip.http_server.cgi_ssi.disabled"/>
+      <property id="config.lwip.http_server.ssi" value="config.lwip.http_server.ssi.disabled"/>
+      <property id="config.lwip.http_server.ssi_raw" value="config.lwip.http_server.ssi_raw.disabled"/>
+      <property id="config.lwip.http_server.ssi_by_file_extension" value="config.lwip.http_server.ssi_by_file_extension.enabled"/>
+      <property id="config.lwip.http_server.ssi_extension" value="&quot;.shtml&quot;, &quot;.shtm&quot;, &quot;.ssi&quot;, &quot;.xml&quot;, &quot;.json&quot;"/>
+      <property id="config.lwip.http_server.support_post" value="config.lwip.http_server.support_post.enabled"/>
+      <property id="config.lwip.http_server.max_cgi_parameters" value="16"/>
+      <property id="config.lwip.http_server.ssi_multipart" value="config.lwip.http_server.ssi_multipart.disabled"/>
+      <property id="config.lwip.http_server.max_tag_name_len" value="8"/>
+      <property id="config.lwip.http_server.max_tag_insert_len" value="192"/>
+      <property id="config.lwip.http_server.post_manual_wnd" value="config.lwip.http_server.post_manual_wnd.disabled"/>
+      <property id="config.lwip.http_server.agent" value="lwIP/&quot; LWIP_VERSION_STRING &quot; (http://savannah.nongnu.org/projects/lwip)"/>
+      <property id="config.lwip.http_server.dynamic_headers" value="config.lwip.http_server.dynamic_headers.enabled"/>
+      <property id="config.lwip.http_server.debug" value="config.lwip.http_server.debug.lwip_dbg_off"/>
+      <property id="config.lwip.http_server.use_mem_pool" value="config.lwip.http_server.use_mem_pool.disabled"/>
+      <property id="config.lwip.http_server.http_server_port" value="80"/>
+      <property id="config.lwip.http_server.https_server_port" value="443"/>
+      <property id="config.lwip.http_server.enable_https" value="config.lwip.http_server.enable_https.disabled"/>
+      <property id="config.lwip.http_server.max_retries" value="4"/>
+      <property id="config.lwip.http_server.poll_interval" value="4"/>
+      <property id="config.lwip.http_server.tcp_prio" value="1"/>
+      <property id="config.lwip.http_server.timing" value="config.lwip.http_server.timing.disabled"/>
+      <property id="config.lwip.http_server.debug_timing" value="config.lwip.http_server.debug_timing.lwip_dbg_off"/>
+      <property id="config.lwip.http_server.support_extstatus" value="config.lwip.http_server.support_extstatus.disabled"/>
+      <property id="config.lwip.http_server.support_v09" value="config.lwip.http_server.support_v09.enabled"/>
+      <property id="config.lwip.http_server.support_11_keepalive" value="config.lwip.http_server.support_11_keepalive.disabled"/>
+      <property id="config.lwip.http_server.support_requestlist" value="config.lwip.http_server.support_requestlist.enabled"/>
+      <property id="config.lwip.http_server.req_queuelen" value="5"/>
+      <property id="config.lwip.http_server.req_bufsize" value="LWIP_HTTPD_MAX_REQ_LENGTH"/>
+      <property id="config.lwip.http_server.max_req_length" value="LWIP_MIN(1023, (LWIP_HTTPD_REQ_QUEUELEN * PBUF_POOL_BUFSIZE))"/>
+      <property id="config.lwip.http_server.max_request_uri_len" value="63"/>
+      <property id="config.lwip.http_server.max_response_uri_len" value="63"/>
+      <property id="config.lwip.http_server.ssi_include_tag" value="config.lwip.http_server.ssi_include_tag.enabled"/>
+      <property id="config.lwip.http_server.abort_on_close_mem_error" value="config.lwip.http_server.abort_on_close_mem_error.disabled"/>
+      <property id="config.lwip.http_server.kill_old_on_connections_exceeded" value="config.lwip.http_server.kill_old_on_connections_exceeded.disabled"/>
+      <property id="config.lwip.http_server.omit_header_for_extensionless_uri" value="config.lwip.http_server.omit_header_for_extensionless_uri.disabled"/>
+      <property id="config.lwip.http_server.limit_sending_to_2mss" value="config.lwip.http_server.limit_sending_to_2mss.enabled"/>
+      <property id="config.lwip.http_server.max_write_len" value="altcp_mss"/>
+      <property id="config.lwip.http_server.custom_files" value="config.lwip.http_server.custom_files.enabled"/>
+      <property id="config.lwip.http_server.dynamic_file_read" value="config.lwip.http_server.dynamic_file_read.disabled"/>
+      <property id="config.lwip.http_server.file_state" value="config.lwip.http_server.file_state.disabled"/>
+      <property id="config.lwip.http_server.file_extension" value="config.lwip.http_server.file_extension.disabled"/>
+      <property id="config.lwip.http_server.precalculated_checksum" value="config.lwip.http_server.precalculated_checksum.disabled"/>
+      <property id="config.lwip.http_server.fs_async_read" value="config.lwip.http_server.fs_async_read.disabled"/>
+      <property id="config.lwip.http_server.fsdata_file" value="fsdata_sample.c"/>
+      <property id="config.lwip.http_server.http_isdata_volatile" value="config.lwip.http_server.http_isdata_volatile.copy"/>
+      <property id="config.lwip.http_server.use_default_template" value="config.lwip.http_server.use_default_template.enabled"/>
     </config>
     <config id="config.driver.layer3_switch">
       <property id="config.driver.layer3_switch.param_checking_enable" value="config.driver.layer3_switch.param_checking_enable.bsp"/>

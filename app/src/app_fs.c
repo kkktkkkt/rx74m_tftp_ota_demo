@@ -19,6 +19,11 @@ static uint8_t                      s_file_cache[FS_FILE_CACHE_SIZE];
 static const struct lfs_file_config s_file_cfg = {.buffer = s_file_cache};
 static bool s_file_busy;
 
+/* 生成の lookahead は 16B（128 ブロック分）で、FS 全体（4096 ブロック）の 1/32 しか見ない。満杯に近いと空きを探すたびに
+ * FS 全体を何度もたどり、十数秒戻らない（T12）。全ブロック分（1 ビット/ブロック）にして 1 回で済ませる。書式は変わらない */
+#define FS_LOOKAHEAD_SIZE    (APP_FS_SIZE / 4096U / 8U)
+static uint32_t s_lookahead[FS_LOOKAHEAD_SIZE / sizeof(uint32_t)];
+
 /* FSP の MX25L プリセットは Address MSB Mask を 0x80 に固定している（GUI にも出ない）。3 バイトアドレスでは bit23 が
  * 消され、8MiB より後ろが先頭に重なって FS を壊す。生成物は変えず、XSPI の設定を複製してマスクを外して開く */
 #define FS_XSPI_CMD_SET_MAX    (4U)
@@ -62,7 +67,9 @@ static bool fs_xspi_unmask (void)
 bool fs_init (void)
 {
     s_lfs_cfg             = g_rm_littlefs0_lfs_cfg;
-    s_lfs_cfg.block_count = APP_FS_SIZE / s_lfs_cfg.block_size;
+    s_lfs_cfg.block_count      = APP_FS_SIZE / s_lfs_cfg.block_size;
+    s_lfs_cfg.lookahead_size   = sizeof(s_lookahead);
+    s_lfs_cfg.lookahead_buffer = s_lookahead;
 
     s_ext_cfg                = g_rm_littlefs0_ext_cfg;
     s_ext_cfg.address_offset = APP_FS_OFFSET;

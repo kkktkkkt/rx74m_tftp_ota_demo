@@ -578,19 +578,19 @@
       <configSetting altId="usb0.usb0_dp.pf00" configurationId="usb0.usb0_dp" peripheral="USB0"/>
       <configSetting altId="usb0.usb0_vbus_dash_ds.p101" configurationId="usb0.usb0_vbus_dash_ds" peripheral="USB0"/>
       <configSetting altId="usbhs.usbhs_vbus_dash_ds.p204" configurationId="usbhs.usbhs_vbus_dash_ds" peripheral="USBHS"/>
-      <configSetting altId="xspi0.xspi0_ck.pd01" configurationId="xspi0.xspi0_ck" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_cs0_hash.pd07" configurationId="xspi0.xspi0_cs0_hash" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_ds.pd06" configurationId="xspi0.xspi0_ds" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_ecs0_hash.p605" configurationId="xspi0.xspi0_ecs0_hash" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_io0.pd02" configurationId="xspi0.xspi0_io0" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_io1.pd03" configurationId="xspi0.xspi0_io1" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_io2.pd04" configurationId="xspi0.xspi0_io2" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_io3.pd05" configurationId="xspi0.xspi0_io3" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_io4.p600" configurationId="xspi0.xspi0_io4" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_io5.p601" configurationId="xspi0.xspi0_io5" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_io6.p602" configurationId="xspi0.xspi0_io6" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_io7.p603" configurationId="xspi0.xspi0_io7" peripheral="XSPI0"/>
-      <configSetting altId="xspi0.xspi0_reset0_hash.p606" configurationId="xspi0.xspi0_reset0_hash" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_ck.pd01" configurationId="xspi0.xspi0_ck" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_cs0_hash.pd07" configurationId="xspi0.xspi0_cs0_hash" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_ds.pd06" configurationId="xspi0.xspi0_ds" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_ecs0_hash.p605" configurationId="xspi0.xspi0_ecs0_hash" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_io0.pd02" configurationId="xspi0.xspi0_io0" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_io1.pd03" configurationId="xspi0.xspi0_io1" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_io2.pd04" configurationId="xspi0.xspi0_io2" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_io3.pd05" configurationId="xspi0.xspi0_io3" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_io4.p600" configurationId="xspi0.xspi0_io4" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_io5.p601" configurationId="xspi0.xspi0_io5" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_io6.p602" configurationId="xspi0.xspi0_io6" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_io7.p603" configurationId="xspi0.xspi0_io7" isUsedByDriver="true" peripheral="XSPI0"/>
+      <configSetting altId="xspi0.xspi0_reset0_hash.p606" configurationId="xspi0.xspi0_reset0_hash" isUsedByDriver="true" peripheral="XSPI0"/>
       <configSetting altId="xspi1.xspi1_ck.pe01" configurationId="xspi1.xspi1_ck" peripheral="XSPI1"/>
       <configSetting altId="xspi1.xspi1_cs0_hash.pe07" configurationId="xspi1.xspi1_cs0_hash" peripheral="XSPI1"/>
       <configSetting altId="xspi1.xspi1_ds.pe06" configurationId="xspi1.xspi1_ds" peripheral="XSPI1"/>
